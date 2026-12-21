@@ -12,13 +12,17 @@ import threading
 from flask import Flask, jsonify, render_template_string, request
 
 import senbiz
+import commerce
 
 app = Flask(__name__)
+app.register_blueprint(commerce.bp)
 import os
 
 
 @app.before_request
 def verifier_mot_de_passe():
+    if request.path.startswith("/boutique"):
+        return
     attendu = os.environ.get("MOT_DE_PASSE")
     auth = request.authorization
     if attendu and (auth is None or auth.password != attendu):
