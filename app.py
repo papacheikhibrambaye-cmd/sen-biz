@@ -309,7 +309,7 @@ changerMode("commercant");
   <input id="liv-adresse" placeholder="Adresse de livraison">
   <input id="liv-produits" placeholder="Produits (ex : 2 kg de sucre, 1 L d'huile)">
   <select id="liv-paiement">
-    <option value="">Choisis le paiement</option>
+    <option value="">Choisire le mode de paiement</option>
     <option>Wave</option>
     <option>Orange Money</option>
     <option>Espèces à la livraison</option>
@@ -344,7 +344,7 @@ changerMode("commercant");
     }
     const [nom, tel, adresse, produits, paiement] = champs;
     const message = `Demande de livraison
-Nom : ${nom}
+Prenmon et nom : ${Prenom et nom}
 Téléphone : ${tel}
 Adresse : ${adresse}
 Produits : ${produits}
