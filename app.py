@@ -301,6 +301,59 @@ async function changerMode(m){
 $("texte").addEventListener("keydown", e => { if (e.key === "Enter") envoyer(); });
 changerMode("commercant");
 </script>
+<!-- Sen Biz : livraison et paiement (mode Client) -->
+<div id="livraison" hidden style="max-width:920px;margin:16px auto;padding:24px;box-sizing:border-box;background:#1c3a30;color:#fff;border-radius:20px">
+  <h2 style="margin-top:0">Demander une livraison</h2>
+  <input id="liv-nom" placeholder="Ton nom">
+  <input id="liv-tel" type="tel" placeholder="Ton téléphone">
+  <input id="liv-adresse" placeholder="Adresse de livraison">
+  <input id="liv-produits" placeholder="Produits (ex : 2 kg de sucre, 1 L d'huile)">
+  <select id="liv-paiement">
+    <option value="">Choisis le paiement</option>
+    <option>Wave</option>
+    <option>Orange Money</option>
+    <option>Espèces à la livraison</option>
+  </select>
+  <button type="button" id="liv-envoyer">Commander sur WhatsApp</button>
+  <p id="liv-info" role="status"></p>
+</div>
+<style>
+  #livraison input, #livraison select, #livraison button {
+    display:block; width:100%; box-sizing:border-box; margin:8px 0;
+    padding:12px; border-radius:10px; font-size:16px;
+    border:1px solid #2fa47a; background:#0c1b17; color:#fff;
+  }
+  #livraison button { background:#e8a93a; color:#0c1b17; border:0; font-weight:bold; cursor:pointer; }
+</style>
+<script>
+(function () {
+  const NUMERO = "221709030373"; // numéro WhatsApp du commerçant, sans + ni espaces
+  const bloc = document.getElementById("livraison");
+  const val = (id) => document.getElementById(id).value.trim();
+
+  document.getElementById("btn-client").addEventListener("click", () => bloc.hidden = false);
+  document.getElementById("btn-commercant").addEventListener("click", () => bloc.hidden = true);
+  bloc.hidden = !document.getElementById("btn-client").classList.contains("actif");
+
+  document.getElementById("liv-envoyer").addEventListener("click", () => {
+    const champs = ["liv-nom", "liv-tel", "liv-adresse", "liv-produits", "liv-paiement"].map(val);
+    const info = document.getElementById("liv-info");
+    if (champs.includes("")) {
+      info.textContent = "Remplis tous les champs.";
+      return;
+    }
+    const [nom, tel, adresse, produits, paiement] = champs;
+    const message = `Demande de livraison
+Nom : ${nom}
+Téléphone : ${tel}
+Adresse : ${adresse}
+Produits : ${produits}
+Paiement : ${paiement}`;
+    info.textContent = "Envoie le message dans WhatsApp pour valider ta commande.";
+    window.open("https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(message), "_blank");
+  });
+})();
+</script>
 </body>
 </html>
 """
