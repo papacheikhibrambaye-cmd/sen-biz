@@ -301,7 +301,65 @@ async function changerMode(m){
 $("texte").addEventListener("keydown", e => { if (e.key === "Enter") envoyer(); });
 changerMode("commercant");
 </script>
+<!-- Sen Biz : livraison et paiement (mode Client) -->
+<div id="livraison" hidden style="max-width:920px;margin:16px auto;padding:24px;box-sizing:border-box;background:#1c3a30;color:#fff;border-radius:20px">
+  <h2 style="margin-top:0">Demander une livraison</h2>
+  <input id="liv-nom" placeholder="Nom et prénom">
+  <input id="liv-tel" type="tel" placeholder="Ton téléphone">
+  <input id="liv-adresse" placeholder="Adresse de livraison">
+  <input id="liv-produits" placeholder="Produits (ex : 2 kg de sucre, 1 L d'huile)">
+  <fieldset>
+    <legend>Choisir le mode de paiement</legend>
+    <label><input type="radio" name="liv-paiement" value="Wave"><img src="/static/wave.png" alt="" onerror="this.remove()"><span>Wave</span></label>
+    <label><input type="radio" name="liv-paiement" value="Orange Money"><img src="/static/om.png" alt="" onerror="this.remove()"><span>Orange Money</span></label>
+    <label><input type="radio" name="liv-paiement" value="Espèces à la livraison"><span>Espèces à la livraison</span></label>
+  </fieldset>
+  <button type="button" id="liv-envoyer">Commander sur WhatsApp</button>
+  <p id="liv-info" role="status"></p>
+</div>
+<style>
+  #livraison input, #livraison select, #livraison button {
+    display:block; width:100%; box-sizing:border-box; margin:8px 0;
+    padding:12px; border-radius:10px; font-size:16px;
+    border:1px solid #2fa47a; background:#0c1b17; color:#fff;
+  }
+  #livraison button { background:#e8a93a; color:#0c1b17; border:0; font-weight:bold; cursor:pointer; }
+  #livraison fieldset { border:0; padding:0; margin:8px 0; }
+  #livraison label { display:flex; align-items:center; gap:10px; margin:8px 0; cursor:pointer; }
+  #livraison input[type="radio"] { display:inline-block; width:auto; margin:0; accent-color:#e8a93a; }
+  #livraison label img { width:36px; height:36px; object-fit:contain; border-radius:8px; }
+</style>
+<script>
+(function () {
+  const NUMERO = "221709030373"; // numéro WhatsApp du commerçant, sans + ni espaces
+  const bloc = document.getElementById("livraison");
+  const val = (id) => document.getElementById(id).value.trim();
 
+  document.getElementById("btn-client").addEventListener("click", () => bloc.hidden = false);
+  document.getElementById("btn-commercant").addEventListener("click", () => bloc.hidden = true);
+  bloc.hidden = !document.getElementById("btn-client").classList.contains("actif");
+
+  document.getElementById("liv-envoyer").addEventListener("click", () => {
+    const champs = ["liv-nom", "liv-tel", "liv-adresse", "liv-produits"].map(val);
+    const choix = document.querySelector('input[name="liv-paiement"]:checked');
+    champs.push(choix ? choix.value : "");
+    const info = document.getElementById("liv-info");
+    if (champs.includes("")) {
+      info.textContent = "Remplis tous les champs.";
+      return;
+    }
+    const [nom, tel, adresse, produits, paiement] = champs;
+    const message = `Demande de livraison
+Nom et prénom : ${nom}
+Téléphone : ${tel}
+Adresse : ${adresse}
+Produits : ${produits}
+Paiement : ${paiement}`;
+    info.textContent = "Envoie le message dans WhatsApp pour valider ta commande.";
+    window.open("https://wa.me/" + NUMERO + "?text=" + encodeURIComponent(message), "_blank");
+  });
+})();
+</script>
 </body>
 </html>
 """
