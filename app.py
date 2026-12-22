@@ -144,6 +144,26 @@ td{padding:6px 8px;border-bottom:1px solid var(--line)}
 tr.alerte td{color:var(--warn);font-weight:600}
 .petit{font-size:12px;opacity:.7}
 @media (max-width:800px){.wrap{grid-template-columns:1fr;height:auto}#chat{min-height:320px}}
+/* Sen Biz : arrière-plan uniquement. La messagerie n'est pas modifiée.
+   Motif inspiré des pagnes, avec une lumière chaude de boutique le soir. */
+
+html {
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background-color: #0c1b17 !important;
+  background-image:
+    /* lueur ocre en haut à droite (couleur du bouton Client) */
+    radial-gradient(ellipse 60% 55% at 90% 8%, rgba(232, 169, 58, 0.22), transparent 70%),
+    /* lueur verte en bas à gauche (couleur des messages) */
+    radial-gradient(ellipse 55% 60% at 5% 95%, rgba(47, 164, 122, 0.24), transparent 70%),
+    /* motif tissé, très discret */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' fill='none'%3E%3Cpath d='M40 4 76 40 40 76 4 40Z' stroke='%232fa47a' stroke-opacity='.16' stroke-width='1.5'/%3E%3Cpath d='M40 22 58 40 40 58 22 40Z' stroke='%23e8a93a' stroke-opacity='.14' stroke-width='1.5'/%3E%3Ccircle cx='40' cy='40' r='3' fill='%23e8a93a' fill-opacity='.22'/%3E%3Ccircle cx='0' cy='0' r='3' fill='%232fa47a' fill-opacity='.25'/%3E%3Ccircle cx='80' cy='0' r='3' fill='%232fa47a' fill-opacity='.25'/%3E%3Ccircle cx='0' cy='80' r='3' fill='%232fa47a' fill-opacity='.25'/%3E%3Ccircle cx='80' cy='80' r='3' fill='%232fa47a' fill-opacity='.25'/%3E%3C/svg%3E") !important;
+  background-attachment: fixed !important;
+  background-repeat: no-repeat, no-repeat, repeat !important;
+}
 </style>
 </head>
 <body>
