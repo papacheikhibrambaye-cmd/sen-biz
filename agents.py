@@ -2,6 +2,7 @@
 from datetime import date
 
 import senbiz
+from lexique_wolof import CONSIGNE
 
 
 def reapprovisionner(produit: str, quantite: int) -> dict:
@@ -48,7 +49,7 @@ def prompt(nom):
     return (f"{base}\n\n{AGENTS[nom]['role']}\n"
             "Si la demande concerne une autre tâche, dis en une phrase quel agent ouvrir "
             "(Dettes, Stock ou Ventes). Écris en texte simple, sans Markdown.\n"
-            f"Date du jour : {date.today().isoformat()}.")
+            f"Date du jour : {date.today().isoformat()}.\n{CONSIGNE}")
 
 
 def executer(nom, historique):
@@ -66,7 +67,7 @@ def orienter(texte):
         messages=[
             {"role": "system", "content": "Classe la demande d'un commerçant (français, anglais ou wolof). "
              "dettes = dettes, paiements, rappels. stock = ruptures, réapprovisionnement, prix. "
-             "ventes = ventes, bilan, bénéfice, produits gagnants. Réponds par un seul mot : dettes, stock ou ventes."},
+             "ventes = ventes, bilan, bénéfice, produits gagnants. Réponds par un seul mot : dettes, stock ou ventes.\n" + CONSIGNE},
             {"role": "user", "content": texte},
         ],
     )
