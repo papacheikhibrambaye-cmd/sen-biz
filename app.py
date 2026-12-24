@@ -11,6 +11,7 @@ import agents
 import senbiz
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # vocaux courts
 senbiz.init_db()
 
 PAGES = {
@@ -85,6 +86,30 @@ def chat(nom):
         print("[erreur]", e)
         return jsonify({"erreur": "L'agent ne répond pas. Réessaie dans un instant."}), 500
     return jsonify({"reponse": reponse, "agent": PAGES[choisi]["titre"] if nom == "assistant" else None})
+
+
+@app.post("/api/vocal/<nom>")
+def vocal(nom):
+    """Transforme un vocal en texte avec Whisper (Groq)."""
+    if nom not in PAGES:
+        abort(404)
+    if nom != "client":
+        verifier_acces()
+    audio = request.files.get("audio")
+    if audio is None:
+        return jsonify({"erreur": "Vocal vide"}), 400
+    try:
+        from groq import Groq
+
+        r = Groq().audio.transcriptions.create(
+            file=(audio.filename or "vocal.webm", audio.read()),
+            model="whisper-large-v3-turbo",
+            prompt="Boutique au Sénégal : dettes, ventes, stock, sucre, riz, huile, FCFA, Moussa, Awa, Ibrahima.",
+        )
+    except Exception as e:
+        print("[erreur vocal]", e)
+        return jsonify({"erreur": "Je n'ai pas pu écouter le vocal."}), 500
+    return jsonify({"texte": r.text.strip()})
 
 
 @app.get("/api/donnees")
@@ -162,8 +187,10 @@ body {
   <div class="chips">{% for b in cartes[agent].boutons %}<button type="button">{{ b }}</button>{% endfor %}</div>
   <div class="saisie">
     <input id="texte" placeholder="Écris ton message" aria-label="Ton message" autocomplete="off">
+    <button id="micro" type="button" aria-label="Enregistrer un vocal">🎤</button>
     <button id="envoi" type="button">Envoyer</button>
   </div>
+  <p id="etat" role="status"></p>
   <div id="donnees"></div>
   <script>
   const AGENT = {{ agent|tojson }}, $ = id => document.getElementById(id), historique = [];
@@ -180,6 +207,7 @@ body {
     if (!texte || $("envoi").disabled) return;
     $("envoi").disabled = true;
     $("texte").value = "";
+    $("etat").textContent = "";
     bulle(texte, "moi");
     historique.push({role: "user", content: texte});
     const attente = bulle("Sen Biz réfléchit…");
@@ -189,6 +217,13 @@ body {
       if (!r.ok) throw new Error(d.erreur);
       attente.textContent = (d.agent ? "[Agent " + d.agent + "] " : "") + d.reponse;
       historique.push({role: "assistant", content: d.reponse});
+      if (parVocal && window.speechSynthesis) {
+        const voix = new SpeechSynthesisUtterance(d.reponse);
+        voix.lang = "fr-FR";
+        speechSynthesis.cancel();
+        speechSynthesis.speak(voix);
+      }
+      parVocal = false;
       charger();
     } catch (e) {
       historique.pop();
@@ -212,6 +247,45 @@ body {
     });
     $("donnees").replaceChildren(t);
   }
+  let parVocal = false, enregistreur = null;
+  $("micro").onclick = async () => {
+    if (enregistreur && enregistreur.state === "recording") return enregistreur.stop();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    let flux;
+    try {
+      flux = await navigator.mediaDevices.getUserMedia({audio: true});
+    } catch (e) {
+      $("etat").textContent = "Autorise le micro dans ton navigateur.";
+      return;
+    }
+    const morceaux = [];
+    enregistreur = new MediaRecorder(flux);
+    enregistreur.ondataavailable = e => morceaux.push(e.data);
+    enregistreur.onstop = async () => {
+      clearTimeout(limite);
+      flux.getTracks().forEach(t => t.stop());
+      $("micro").textContent = "🎤";
+      $("micro").disabled = true;
+      $("etat").textContent = "J'écoute ton vocal…";
+      const type = enregistreur.mimeType, form = new FormData();
+      form.append("audio", new Blob(morceaux, {type}), type.includes("mp4") ? "vocal.mp4" : "vocal.webm");
+      try {
+        const r = await fetch("/api/vocal/" + AGENT, {method: "POST", body: form});
+        const d = await r.json();
+        if (!r.ok || !d.texte) throw new Error();
+        $("texte").value = d.texte;
+        parVocal = true;
+        $("etat").textContent = "Vérifie le texte, puis appuie sur Envoyer.";
+      } catch (e) {
+        $("etat").textContent = "Vocal non compris. Réessaie.";
+      }
+      $("micro").disabled = false;
+    };
+    const limite = setTimeout(() => enregistreur.state === "recording" && enregistreur.stop(), 30000);
+    enregistreur.start();
+    $("micro").textContent = "⏹️";
+    $("etat").textContent = "Parle, puis appuie sur ⏹️ (30 secondes maximum).";
+  };
   $("envoi").onclick = () => envoyer($("texte").value);
   $("texte").onkeydown = e => { if (e.key === "Enter") envoyer($("texte").value); };
   document.querySelectorAll(".chips button").forEach(b => b.onclick = () => envoyer(b.textContent));
